@@ -406,7 +406,7 @@ public class ClientImportService {
         boolean isAdminPermissionsClient = ADMIN_PERMISSIONS_CLIENT_ID.equals(client.getClientId())
                 || (client.getClientId() == null && ADMIN_PERMISSIONS_CLIENT_ID.equals(client.getName()));
         return isAdminPermissionsClient
-                && (Boolean.TRUE.equals(realmImport.getAdminPermissionsEnabled()) || keycloakProvider.isFgapV2Active());
+                && (TRUE.equals(realmImport.getAdminPermissionsEnabled()) || keycloakProvider.isFgapV2Active());
     }
 
     private void updateClientAuthenticationFlowBindingOverrides(
