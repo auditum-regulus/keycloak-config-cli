@@ -237,6 +237,22 @@ class ClientImportServiceTest {
     }
 
     @Test
+    void shouldSkipExplicitSystemClientFlowOverrideWithoutServerInfo() {
+        ClientRepresentation systemClient = new ClientRepresentation();
+        systemClient.setClientId(ClientImportService.ADMIN_PERMISSIONS_CLIENT_ID);
+        systemClient.setAuthenticationFlowBindingOverrides(Map.of("browser", "browser"));
+
+        RealmImport realmImport = new RealmImport();
+        realmImport.setRealm("test-realm");
+        realmImport.setAdminPermissionsEnabled(true);
+        realmImport.setClients(List.of(systemClient));
+
+        service.doImportDependencies(realmImport);
+
+        verifyNoInteractions(clientRepository, authenticationFlowRepository);
+    }
+
+    @Test
     void shouldSkipAdminPermissionsClientUpdateWhenKeycloakForbidsIt() {
         ClientRepresentation existing = new ClientRepresentation();
         existing.setClientId(ClientImportService.ADMIN_PERMISSIONS_CLIENT_ID);

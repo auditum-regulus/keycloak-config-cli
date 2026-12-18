@@ -163,7 +163,7 @@ public class ClientImportService {
     ) {
         String realmName = realmImport.getRealm();
 
-        if (isSystemManagedAdminPermissionsClient(client)) {
+        if (isSystemManagedAdminPermissionsClient(realmImport, client)) {
             logger.info("Skipping 'admin-permissions' client in realm '{}' - "
                     + "FGAP V2 is active and this client is system-managed by Keycloak. "
                     + "Remove it from your import configuration and use 'adminPermissionsEnabled: true' at realm level instead.",
@@ -402,10 +402,11 @@ public class ClientImportService {
         }
     }
 
-    private boolean isSystemManagedAdminPermissionsClient(ClientRepresentation client) {
+    private boolean isSystemManagedAdminPermissionsClient(RealmImport realmImport, ClientRepresentation client) {
         boolean isAdminPermissionsClient = ADMIN_PERMISSIONS_CLIENT_ID.equals(client.getClientId())
-                || ADMIN_PERMISSIONS_CLIENT_ID.equals(client.getName());
-        return isAdminPermissionsClient && keycloakProvider.isFgapV2Active();
+                || (client.getClientId() == null && ADMIN_PERMISSIONS_CLIENT_ID.equals(client.getName()));
+        return isAdminPermissionsClient
+                && (Boolean.TRUE.equals(realmImport.getAdminPermissionsEnabled()) || keycloakProvider.isFgapV2Active());
     }
 
     private void updateClientAuthenticationFlowBindingOverrides(
@@ -416,7 +417,7 @@ public class ClientImportService {
 
         for (ClientRepresentation client : clients) {
             // Keycloak 26.8.2+ answers 403 (before: 400) to any update of the system-managed client
-            if (isSystemManagedAdminPermissionsClient(client)) {
+            if (isSystemManagedAdminPermissionsClient(realmImport, client)) {
                 continue;
             }
 
